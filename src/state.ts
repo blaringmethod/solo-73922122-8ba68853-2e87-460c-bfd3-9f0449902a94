@@ -1,4 +1,5 @@
 import type { Proof, SolverInput } from './solver.ts';
+import type { CueCard } from './cue.ts';
 
 export interface AppState {
   n: number;
@@ -14,11 +15,19 @@ export interface AppState {
   proof: Proof | null;
   /** 旧样对应的输入签名，用于判断参数是否已被改动 */
   proofSignature: string | null;
+  /** 谱务勾出的已贴签行号 */
+  cueTagged: number[];
+  /** 谱务选中的候选补签行号（最多 18 行） */
+  cueCandidates: number[];
+  /** 最近一次计算出的提示卡；与当前校样/选签是否相符需另行核对 */
+  cueCard: CueCard | null;
+  /** 提示卡操作的最近提示 */
+  cueMessage: { kind: 'ok' | 'error' | 'info'; text: string } | null;
   /** 最近一次试排的提示信息 */
   lastMessage: { kind: 'ok' | 'error' | 'info'; text: string } | null;
 }
 
-const STORAGE_KEY = 'zhipu-paiban-state-v1';
+const STORAGE_KEY = 'zhipu-paiban-state-v2';
 
 export function defaultState(): AppState {
   return {
@@ -30,17 +39,29 @@ export function defaultState(): AppState {
     restInputs: ['0', '0', '0', '0', '0', '4'],
     proof: null,
     proofSignature: null,
+    cueTagged: [],
+    cueCandidates: [],
+    cueCard: null,
+    cueMessage: null,
     lastMessage: null,
   };
 }
 
 export function loadState(): AppState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    // v1 旧键没有提示卡字段；保留其排版输入便于升级，其余走默认值
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem('zhipu-paiban-state-v1');
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw) as AppState;
+    const parsed = JSON.parse(raw) as Partial<AppState>;
     const d = defaultState();
-    return { ...d, ...parsed };
+    return {
+      ...d,
+      ...parsed,
+      cueTagged: Array.isArray(parsed.cueTagged) ? parsed.cueTagged.filter((x) => Number.isInteger(x)) : [],
+      cueCandidates: Array.isArray(parsed.cueCandidates) ? parsed.cueCandidates.filter((x) => Number.isInteger(x)) : [],
+      cueCard: parsed.cueCard ?? null,
+      cueMessage: parsed.cueMessage ?? null,
+    };
   } catch {
     return defaultState();
   }

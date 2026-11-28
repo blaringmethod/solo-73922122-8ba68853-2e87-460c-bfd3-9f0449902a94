@@ -316,16 +316,102 @@ button:disabled {
   font-weight: 600;
 }
 
-/* 打印：只保留校样内容，每组跨页尽量不被截断 */
+/* 提示卡 */
+.tag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px 14px;
+  margin: 10px 0;
+}
+
+.tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+  background: #fbfcfe;
+}
+
+.tag-line {
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.tag-loc {
+  flex: 1 1 auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tag-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tag-check input {
+  width: auto;
+}
+
+.cue-table tr.fail {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.conflict-table tr.fail {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.cue-card-body {
+  margin-top: 12px;
+}
+
+.cue-card-body table {
+  margin-bottom: 12px;
+}
+
+.added-table {
+  max-width: 420px;
+}
+
+/* 打印：只保留校样与可打印的提示卡，每组跨页尽量不被截断 */
 @media print {
   body {
     background: #fff;
   }
   .topbar,
-  .card:not(.proof-card),
+  .card:not(.proof-card):not(.cue-card),
+  .cue-card,
+  .cue-select,
+  .no-print,
   .btn-row,
   .banner.warn {
     display: none !important;
+  }
+  body.print-with-cue .proof-card {
+    break-after: page;
+  }
+  body.print-with-cue .cue-card {
+    display: block !important;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .cue-card .banner.ok {
+    border: 1px dashed #999;
+  }
+  .cue-card-body table {
+    break-inside: auto;
+  }
+  .cue-card-body tr {
+    break-inside: avoid;
   }
   #app {
     max-width: none;
